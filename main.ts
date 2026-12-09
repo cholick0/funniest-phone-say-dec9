@@ -5,6 +5,13 @@
 // thing, the screen-time graph says otherwise, and the phone
 // finally says so out loud.
 //
+// Revision after the first test: the owner's excuse now comes
+// first, so the lie lands before the evidence does. "nine hours
+// ago" makes the stretch of time feel lived rather than reported,
+// and the phone no longer merely has a graph — it brought the
+// screen-time graph to the accusation. The self-check now guards
+// that order: excuse, elapsed hours, accusation, evidence.
+//
 // The gate takes UTF-8 text of 1 to 200 characters in
 // /output/entry.txt, not only white space, and the task asks for
 // one line in the phone's own voice. Outside the grader,
@@ -15,7 +22,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const entry =
-  "Your screen time says nine hours, but you said you were 'just checking one thing.' One of us is lying, and I have a graph.";
+  "You said 'just checking one thing' nine hours ago. One of us is lying — and I brought the screen-time graph.";
 
 // Self-check against the gate before writing anything.
 const characters = [...entry].length;
@@ -30,7 +37,7 @@ if (entry.trim().length === 0) {
 }
 // Guard the joke's mechanism: the owner's excuse, the nine-hour
 // contradiction, then the phone's evidence — in that order.
-const beats = ["just checking one thing", "nine hours", "lying"];
+const beats = ["just checking one thing", "nine hours ago", "lying"];
 let cursor = -1;
 for (const beat of beats) {
   const at = entry.indexOf(beat);
@@ -39,8 +46,8 @@ for (const beat of beats) {
   }
   cursor = at;
 }
-if (!entry.endsWith("I have a graph.")) {
-  throw new Error("entry must end on the phone's graph");
+if (!entry.endsWith("brought the screen-time graph.")) {
+  throw new Error("entry must end on the phone bringing the graph");
 }
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
